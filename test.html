@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0a0a0c">
+<style>
+  :root{
+    --bg:#0a0a0c;
+    --surface:rgba(255,255,255,.035);
+    --line:rgba(255,255,255,.09);
+    --line-hi:rgba(255,255,255,.16);
+    --text:#f4f4f5;
+    --muted:#a1a1aa;
+    --faint:#71717a;
+    --accent:#8b93ff;
+    --accent-soft:rgba(139,147,255,.14);
+    --warn:#ff7d92;
+    --ok:#4ade80;
+    --ok-soft:rgba(74,222,128,.12);
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    min-height:100dvh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:clamp(20px,5vw,48px) clamp(14px,3vw,24px);
+    background:var(--bg);
+    color:var(--text);
+    font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:15px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(680px 380px at 50% -8%, rgba(139,147,255,.16), transparent 70%),
+      radial-gradient(480px 300px at 85% 105%, rgba(120,180,255,.08), transparent 70%);
+  }
+  body::after{
+    content:"";
+    position:fixed; inset:0; z-index:1; pointer-events:none; opacity:.35;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+  }
+
+  .wrap{
+    position:relative; z-index:2;
+    width:100%; max-width:580px;
+    display:flex; flex-direction:column; gap:16px;
+  }
+
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:7px; align-self:center;
+    padding:5px 12px; border-radius:999px;
+    border:1px solid var(--line); background:var(--surface);
+    font-size:11px; font-weight:500; letter-spacing:.01em; color:var(--muted);
+    backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  }
+  .eyebrow .dot{
+    width:5px; height:5px; border-radius:50%;
+    background:var(--accent); box-shadow:0 0 0 3px var(--accent-soft);
+  }
+  .head{ text-align:center }
+  h1{
+    margin:14px 0 8px;
+    font-size:clamp(1.8rem,5.6vw,2.8rem);
+    line-height:1.08;
+    font-weight:600;
+    letter-spacing:-.035em;
+    background:linear-gradient(180deg,#ffffff 25%,#a7a7b4 100%);
+    -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent; color:transparent;
+  }
+  .lede{
+    margin:0; font-size:clamp(.85rem,2.2vw,.95rem); color:var(--muted);
+    max-width:44ch; margin-inline:auto;
+  }
+
+  .card{
+    position:relative;
+    border-radius:var(--radius);
+    border:1px solid var(--line);
+    background:var(--surface);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 20px 50px -36px rgba(0,0,0,.9);
+    backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+    padding:clamp(16px,3.4vw,22px);
+    transition:opacity .8s ease, transform .8s ease;
+  }
+  .label{
+    display:block; margin:0 0 10px;
+    font-size:10px; font-weight:600; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--faint);
+  }
+  .card p{margin:0; color:#cfcfd6; font-size:.875rem; line-height:1.65}
+  .card p + p{margin-top:10px}
+  code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:.86em; color:var(--accent);
+    background:var(--accent-soft); padding:2px 5px; border-radius:5px;
+  }
+
+  /* author row — logo from your GitHub repo */
+  .author{
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+    margin-top:14px; padding-top:13px;
+    border-top:1px solid var(--line);
+    font-size:.8rem; color:var(--faint);
+  }
+  .author img{
+    width:15px; height:15px; flex:0 0 auto;
+    border-radius:4px; object-fit:cover;
+    opacity:.95;
+  }
+  .author a{
+    color:var(--text); text-decoration:none; font-weight:500;
+    border-radius:5px;
+    transition:color .16s ease;
+  }
+  .author a:hover{color:var(--accent)}
+  .author a:focus-visible{outline:2px solid var(--accent); outline-offset:3px}
+
+  .ip{ text-align:center }
+  #ip{
+    display:block;
+    margin:0 0 6px;
+    font-size:clamp(1.35rem,5vw,1.8rem);
+    font-weight:600;
+    letter-spacing:-.015em;
+    font-variant-numeric:tabular-nums;
+    color:#fff;
+    word-break:break-all;
+  }
+  #ip.err{ font-size:.95rem; font-weight:500; color:var(--warn); letter-spacing:0 }
+  #ipmeta{
+    display:block; min-height:0;
+    font-size:.75rem; color:var(--faint); letter-spacing:.01em;
+  }
+  #ipmeta:empty{display:none}
+
+  /* ---------- countdown ---------- */
+  .timer{ text-align:center }
+  #countdown{
+    display:block;
+    margin:0 0 6px;
+    font-size:clamp(2.3rem,9vw,3.6rem);
+    font-weight:600;
+    letter-spacing:-.02em;
+    font-variant-numeric:tabular-nums;
+    color:#fff;
+  }
+  #countdown.last{ color:var(--warn); text-shadow:0 0 24px rgba(255,125,146,.35) }
+  #timermeta{
+    display:block; min-height:1.3em;
+    font-size:.75rem; color:var(--faint); letter-spacing:.01em;
+  }
+  .timerbar{
+    margin-top:14px;
+    height:3px; border-radius:99px;
+    background:rgba(255,255,255,.07);
+    overflow:hidden;
+  }
+  .timerbar i{
+    display:block; height:100%; width:100%;
+    border-radius:inherit;
+    background:linear-gradient(90deg, var(--accent), #b7bcff);
+    transform-origin:left center;
+  }
+  .timerbar.warn i{ background:linear-gradient(90deg, var(--warn), #ffb0be) }
+
+  footer{
+    display:flex; justify-content:center; flex-wrap:wrap; gap:5px 9px;
+    font-size:.7rem; color:#5c5c66; text-align:center;
+  }
+  footer span{white-space:nowrap}
+
+  #audioBtn{
+    position:fixed; right:12px; bottom:12px; z-index:9;
+    display:inline-flex; align-items:center; gap:7px;
+    font:inherit; font-size:.7rem; font-weight:500;
+    color:var(--muted);
+    background:rgba(18,18,22,.82);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:7px 13px;
+    cursor:pointer;
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    box-shadow:0 10px 26px -16px rgba(0,0,0,.9);
+    transition:color .16s ease, border-color .16s ease, background .16s ease, opacity .6s ease;
+  }
+  #audioBtn:hover{color:var(--text); border-color:var(--line-hi); background:rgba(26,26,32,.9)}
+  #audioBtn:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  #audioBtn .dot{
+    width:5px; height:5px; border-radius:50%; background:#52525b; flex:0 0 auto;
+    transition:background .16s ease;
+  }
+  #audioBtn[data-state="playing"] .dot{background:var(--accent); box-shadow:0 0 8px rgba(139,147,255,.9); animation:breathe 2.4s ease-in-out infinite}
+  #audioBtn[data-state="blocked"] .dot{background:var(--warn); animation:breathe 1.2s ease-in-out infinite}
+  @keyframes breathe{50%{opacity:.35}}
+
+  /* ---------- restore state ---------- */
+  body.restored .fade{opacity:0; transform:translateY(-8px); pointer-events:none}
+  body.restored #audioBtn{opacity:0; pointer-events:none}
+  #restored{
+    position:relative; z-index:2;
+    display:none;
+    width:100%; max-width:580px;
+    text-align:center;
+  }
+  body.restored #restored{display:block}
+  .ok-badge{
+    display:inline-flex; align-items:center; gap:7px;
+    padding:7px 14px; border-radius:999px;
+    border:1px solid rgba(74,222,128,.35); background:var(--ok-soft);
+    color:var(--ok); font-size:11px; font-weight:600; letter-spacing:.06em;
+    text-transform:uppercase;
+  }
+  #restored h2{
+    margin:18px 0 8px;
+    font-size:clamp(1.4rem,4.6vw,2rem); font-weight:600; letter-spacing:-.03em;
+    background:linear-gradient(180deg,#ffffff 25%,#a7a7b4 100%);
+    -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent; color:transparent;
+  }
+  #restored p{margin:0; color:var(--muted); font-size:.9rem}
+  #restored small{
+    display:block; margin-top:16px;
+    font-size:.7rem; color:#5c5c66;
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    #audioBtn .dot{animation:none}
+    *{transition:none !important}
+  }
+</style>
+</head>
+<body>
+
+<!-- Autoplay target (your GitHub-hosted track) -->
+<audio id="bgm" loop preload="auto" playsinline></audio>
+
+<!-- ================= DEFACE (fades out when the timer ends) ================= -->
+<main class="wrap fade" id="deface">
+
+  <header class="head">
+    <span class="eyebrow"><span class="dot"></span>TANGINA MO HAHA</span>
+    <h1>Defaced by @revgng</h1>
+    <p class="lede">don't snitch</p>
+  </header>
+
+  <!-- COUNTDOWN -->
+  <section class="card timer" aria-labelledby="timer-title">
+    <span class="label" id="timer-title">Scheduled cleanup</span>
+    <strong id="countdown" role="timer" aria-live="off">10:00</strong>
+    <span id="timermeta">this page removes itself when the timer reaches zero</span>
+    <div class="timerbar" aria-hidden="true"><i id="timerfill"></i></div>
+  </section>
+
+  <!-- DESCRIPTION -->
+  <section class="card" aria-labelledby="desc-title">
+    <span class="label" id="desc-title">Description</span>
+    <p>
+      This FiveM server was compromised during an <code>authorized</code> penetration test.
+      The exposed <code>txAdmin</code> endpoint accepted an authenticated file write, and this page
+      was uploaded as the payload — it is the only change made to the host.
+    </p>
+    <p>
+      No player data, database rows, <code>resources</code> or <code>server.cfg</code> values were
+      modified, deleted or exfiltrated. The full chain — port and resource enumeration, credential
+      reuse, upload — plus the remediation steps (rotate txAdmin credentials, bind the panel to a
+      whitelisted IP, restrict <code>sv_licenseKey</code> exposure and patch outdated resources)
+      is documented in the write-up.
+    </p>
+
+    <!-- logo: your GitHub repo (canonical raw URL + simple-icons fallback) -->
+    <div class="author">
+      <img
+        src="https://raw.githubusercontent.com/zdrey1337/dxed/main/revgng.png"
+        onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/simple-icons/simple-icons/develop/icons/medium.svg';"
+        alt="" width="15" height="15" loading="eager" referrerpolicy="no-referrer" aria-hidden="true">
+      <a href="https://medium.com/@ranz.revgng" target="_blank" rel="noopener noreferrer">@ranz.revgng</a>
+    </div>
+  </section>
+
+  <!-- VISITOR IP -->
+  <section class="card ip" aria-labelledby="ip-title">
+    <span class="label" id="ip-title">Your IP address</span>
+    <strong id="ip">Resolving…</strong>
+    <span id="ipmeta"></span>
+  </section>
+
+  <footer>
+    <span id="stamp">—</span>
+    <span aria-hidden="true">·</span>
+    <span id="agent"></span>
+  </footer>
+
+</main>
+
+<!-- ================= RESTORED STATE (shown after cleanup) ================= -->
+<section id="restored" aria-live="polite">
+  <span class="ok-badge">Server restored</span>
+  <h2>Players are free to connect again.</h2>
+  <p>The assessment window has closed and this defacement page has expired.</p>
+  <small id="restoredNote">redirecting…</small>
+</section>
+
+<button id="audioBtn" type="button" data-state="idle" aria-live="polite">
+  <span class="dot" aria-hidden="true"></span><span id="audioLabel">Sound</span>
+</button>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ============================== CONFIG ============================== */
+  const CONFIG = {
+    // Your GitHub-hosted track (canonical raw URL)
+    music: "https://raw.githubusercontent.com/zdrey1337/dxed/main/Man%20from%20Laguna%20(feat.%20Khael%20Domaro)%20-%20Cosii.mp3",
+    volume: 0.35,
+    ipTimeoutMs: 5000,
+    timerMinutes: 10,
+    redirectOnEnd: true,
+    redirectTarget: "/",
+    redirectDelayS: 6
+  };
+
+  /* ============================ TIMER ================================= */
+  const KEY = "deface_deadline_v1";
+  const DURATION_MS = CONFIG.timerMinutes * 60 * 1000;
+
+  let deadline = Number(localStorage.getItem(KEY));
+  if (!Number.isFinite(deadline) || deadline <= Date.now() - DURATION_MS) {
+    deadline = Date.now() + DURATION_MS;
+    try { localStorage.setItem(KEY, String(deadline)); } catch (_) {}
+  }
+  if (deadline <= Date.now()) {
+    try { localStorage.removeItem(KEY); } catch (_) {}
+    if (CONFIG.redirectOnEnd) {
+      location.replace(CONFIG.redirectTarget);
+    }
+  }
+
+  const cdEl   = document.getElementById("countdown");
+  const metaEl = document.getElementById("timermeta");
+  const fillEl = document.getElementById("timerfill");
+  const barEl  = fillEl.parentElement;
+  let expired = false;
+
+  function fmt(ms) {
+    const total = Math.max(0, Math.ceil(ms / 1000));
+    const m = Math.floor(total / 60);
+    const s = total % 60;
+    return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+  }
+
+  function tick() {
+    const left = deadline - Date.now();
+
+    if (left <= 0 && !expired) {
+      expired = true;
+      cdEl.textContent = "00:00";
+      cdEl.classList.add("last");
+      metaEl.textContent = "cleanup complete";
+      fillEl.style.transform = "scaleX(0)";
+      restore();
+      return;
+    }
+
+    cdEl.textContent = fmt(left);
+    const frac = Math.max(0, left / DURATION_MS);
+    fillEl.style.transform = "scaleX(" + frac.toFixed(4) + ")";
+
+    if (left <= 60_000) {
+      cdEl.classList.add("last");
+      barEl.classList.add("warn");
+      metaEl.textContent = "final minute — cleanup imminent";
+    } else {
+      metaEl.textContent = "this page removes itself when the timer reaches zero";
+    }
+  }
+
+  tick();
+  setInterval(tick, 250);
+
+  /* ========================= RESTORE SEQUENCE ========================= */
+  function restore() {
+    document.body.classList.add("restored");
+
+    try {
+      if (typeof window.bgmStopAll === "function") window.bgmStopAll();
+      if (!bgm.paused) { bgm.pause(); bgm.currentTime = 0; }
+      if (window.__synthCtx && window.__synthCtx.state === "running") {
+        window.__synthCtx.suspend();
+      }
+    } catch (_) {}
+
+    document.title = "Server restored";
+
+    if (CONFIG.redirectOnEnd) {
+      let n = CONFIG.redirectDelayS;
+      const noteEl = document.getElementById("restoredNote");
+      noteEl.textContent = "redirecting to the server homepage in " + n + "s…";
+      const iv = setInterval(() => {
+        n -= 1;
+        if (n <= 0) {
+          clearInterval(iv);
+          try { localStorage.removeItem(KEY); } catch (_) {}
+          location.replace(CONFIG.redirectTarget);
+        } else {
+          noteEl.textContent = "redirecting to the server homepage in " + n + "s…";
+        }
+      }, 1000);
+    } else {
+      document.getElementById("restoredNote").textContent =
+        "you may close this page and reconnect in-game.";
+    }
+  }
+
+  /* ============================ IP RESOLUTION ========================= */
+  const IP_SOURCES = [
+    { url: "https://api64.ipify.org?format=json", pick: j => j.ip, extra: () => "" },
+    { url: "https://api.ipify.org?format=json",   pick: j => j.ip, extra: () => "" },
+    {
+      url: "https://ipapi.co/json/",
+      pick: j => j.ip,
+      extra: j => [j.city, j.region, j.country_name].filter(Boolean).join(", ")
+    },
+    {
+      url: "https://api.my-ip.io/v2/ip.json",
+      pick: j => j.ip,
+      extra: j => j.geo ? [j.geo.city, j.geo.country_iso].filter(Boolean).join(", ") : ""
+    }
+  ];
+
+  async function fetchJson(url, ms) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), ms);
+    try {
+      const res = await fetch(url, {
+        signal: ctl.signal,
+        cache: "no-store",
+        credentials: "omit",
+        referrerPolicy: "no-referrer"
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return await res.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  const ipEl   = document.getElementById("ip");
+  const ipMeta = document.getElementById("ipmeta");
+
+  function renderIP(ip, meta) {
+    ipEl.textContent = ip;
+    ipEl.classList.remove("err");
+    ipMeta.textContent = meta || "";
+  }
+
+  function failIP(msg) {
+    ipEl.textContent = "Unavailable";
+    ipEl.classList.add("err");
+    ipMeta.textContent = msg;
+  }
+
+  (async () => {
+    for (const src of IP_SOURCES) {
+      try {
+        const data = await fetchJson(src.url, CONFIG.ipTimeoutMs);
+        const ip = src.pick(data);
+        if (!ip || typeof ip !== "string") throw new Error("bad payload");
+        renderIP(ip.trim(), src.extra(data));
+        return;
+      } catch (_) { /* next provider */ }
+    }
+    failIP("all providers blocked or offline (CSP / network)");
+  })();
+
+  /* ============================ PAGE FOOTER =========================== */
+  // NOTE: #host span was removed from the HTML, so no lookup for it here —
+  // this was the null-dereference that killed the script before.
+  document.getElementById("stamp").textContent =
+    new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC";
+  document.getElementById("agent").textContent =
+    "ua: " + (navigator.userAgent.split(") ")[0] + ")").slice(0, 60);
+
+  /* ============================== AUDIO =============================== */
+  const btn   = document.getElementById("audioBtn");
+  const label = document.getElementById("audioLabel");
+  const bgm   = document.getElementById("bgm");
+
+  let ctx = null;
+  let master = null;
+  let synthTimer = null;
+  let mode = "idle";      // idle | playing | blocked
+  let mute = false;
+  let woken = false;
+
+  window.__synthCtx = null;
+  window.bgmStopAll = function () {
+    if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
+  };
+
+  function setState(state, text) {
+    btn.dataset.state = state;
+    label.textContent = text;
+  }
+
+  /* --- fallback music: dark 8-note arpeggio (used if the MP3 fails) --- */
+  function startSynth() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+
+    if (!ctx) {
+      ctx = new AC();
+      window.__synthCtx = ctx;
+      master = ctx.createGain();
+      master.gain.value = 0.09;
+      master.connect(ctx.destination);
+
+      const NOTES = [220.00, 261.63, 329.63, 392.00, 329.63, 261.63, 196.00, 246.94];
+      const STEP  = 0.42;
+      let index = 0;
+      let next  = ctx.currentTime + 0.08;
+
+      synthTimer = setInterval(() => {
+        if (ctx.state !== "running") return;
+        while (next < ctx.currentTime + 0.6) {
+          const freq = NOTES[index % NOTES.length];
+
+          const osc = ctx.createOscillator();
+          const env = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = freq;
+          env.gain.setValueAtTime(0.0001, next);
+          env.gain.exponentialRampToValueAtTime(1, next + 0.02);
+          env.gain.exponentialRampToValueAtTime(0.0001, next + STEP * 1.7);
+          osc.connect(env).connect(master);
+          osc.start(next);
+          osc.stop(next + STEP * 1.9);
+
+          if (index % 4 === 0) {
+            const bass = ctx.createOscillator();
+            const benv = ctx.createGain();
+            bass.type = "sine";
+            bass.frequency.value = freq / 2;
+            benv.gain.setValueAtTime(0.0001, next);
+            benv.gain.exponentialRampToValueAtTime(0.9, next + 0.03);
+            benv.gain.exponentialRampToValueAtTime(0.0001, next + STEP * 3.6);
+            bass.connect(benv).connect(master);
+            bass.start(next);
+            bass.stop(next + STEP * 3.8);
+          }
+
+          next += STEP;
+          index++;
+        }
+      }, 200);
+    }
+    return true;
+  }
+
+  function synthRunning() { return !!ctx && ctx.state === "running"; }
+
+  /* --- browsers block unmuted autoplay before a gesture: arm unlock --- */
+  function armGestureUnlock() {
+    setState("blocked", "Tap for sound");
+    if (woken) return;
+    woken = true;
+    const unlock = () => {
+      ["pointerdown", "keydown", "touchstart"].forEach(ev =>
+        window.removeEventListener(ev, unlock, true));
+      play();
+    };
+    ["pointerdown", "keydown", "touchstart"].forEach(ev =>
+      window.addEventListener(ev, unlock, { capture: true, passive: true }));
+  }
+
+  function play() {
+    if (expired || mode === "playing") return;
+
+    if (CONFIG.music.trim()) {
+      if (!bgm.src) bgm.src = CONFIG.music;
+      bgm.volume = mute ? 0 : CONFIG.volume;
+      const p = bgm.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          mode = "playing";
+          woken = false;
+          setState("playing", mute ? "Muted" : "Sound on");
+        }).catch(() => armGestureUnlock());
+      }
+      return;
+    }
+
+    if (!startSynth()) { setState("idle", "No audio"); return; }
+    if (mute) master.gain.value = 0;
+
+    if (synthRunning()) {
+      mode = "playing";
+      woken = false;
+      setState("playing", mute ? "Muted" : "Sound on");
+      return;
+    }
+
+    ctx.resume().catch(() => {});
+    setTimeout(() => {
+      if (synthRunning()) {
+        mode = "playing";
+        woken = false;
+        setState("playing", mute ? "Muted" : "Sound on");
+      } else {
+        armGestureUnlock();
+      }
+    }, 120);
+  }
+
+  bgm.addEventListener("error", () => {   // MP3 missing/blocked -> synth loop
+    CONFIG.music = "";
+    mode = "idle";
+    play();
+  });
+
+  btn.addEventListener("click", () => {
+    if (mode === "blocked") { play(); return; }
+    mute = !mute;
+    if (CONFIG.music.trim()) {
+      bgm.muted = mute;
+    } else if (master) {
+      master.gain.value = mute ? 0 : 0.09;
+    }
+    setState(mode === "playing" ? "playing" : mode,
+             mute ? "Muted" : (mode === "playing" ? "Sound on" : "Sound"));
+  });
+
+  play();
+})();
+</script>
+</body>
+</html>
